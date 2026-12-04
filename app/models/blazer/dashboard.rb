@@ -3,6 +3,9 @@ module Blazer
     belongs_to :creator, optional: true, class_name: Blazer.user_class.to_s if Blazer.user_class
     has_many :dashboard_queries, dependent: :destroy
     has_many :queries, through: :dashboard_queries
+    belongs_to :section, optional: true
+
+    after_save :clear_other_home_dashboards
 
     validates :name, presence: true
 
@@ -12,6 +15,15 @@ module Blazer
 
     def to_param
       [id, name.gsub("'", "").parameterize].join("-")
+    end
+
+    private
+
+    # one home dashboard for everyone
+    def clear_other_home_dashboards
+      if has_attribute?(:home) && home?
+        self.class.where(home: true).where.not(id: id).update_all(home: false)
+      end
     end
   end
 end

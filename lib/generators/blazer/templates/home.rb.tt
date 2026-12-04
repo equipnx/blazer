@@ -1,0 +1,14 @@
+class <%= migration_class_name %> < ActiveRecord::Migration<%= migration_version %>
+  def change
+    create_table :blazer_sections do |t|
+      t.string :name
+      t.integer :position
+      t.timestamps null: false
+    end
+
+    add_reference :blazer_queries, :section
+    add_reference :blazer_dashboards, :section
+    add_column :blazer_dashboards, :home, :boolean, default: false, null: false
+    add_column :blazer_dashboard_queries, :width, :string
+  end
+end

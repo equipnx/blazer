@@ -19,6 +19,9 @@
         </button>
         <ul class="dropdown-menu">
           <li><%= link_to "Checks", checks_path %></li>
+          <% if Blazer.sections? %>
+            <li><%= link_to "Sections", sections_path %></li>
+          <% end %>
           <% if Blazer.uploads? %>
             <li><%= link_to "Uploads", uploads_path %></li>
           <% end %>
@@ -30,6 +33,16 @@
     </div>
     <input id="search" type="text" placeholder="Start typing a query, dashboard, or person" class="search form-control" autofocus />
   </div>
+
+  <% if @home_dashboard && @home_charts.any? %>
+    <div id="home-dashboard">
+      <p class="pull-right">
+        <%= link_to "Edit", edit_dashboard_path(@home_dashboard), aria: {label: "Edit #{@home_dashboard.name}"} %>
+      </p>
+      <h2><%= link_to @home_dashboard.name, dashboard_path(@home_dashboard) %></h2>
+      <%= render partial: "blazer/dashboards/charts", locals: {dashboard_queries: @home_charts} %>
+    </div>
+  <% end %>
 
   <table class="table">
     <thead>
@@ -51,6 +64,8 @@
   <%= blazer_js_var "queries", @queries %>
   <%= blazer_js_var "more", @more %>
   <%= blazer_js_var "showUser", !!Blazer.user_class %>
+  <%= blazer_js_var "sections", @sections %>
+  <%= blazer_js_var "grouped", @sections.any? && !params[:filter] %>
 
   const search = document.getElementById("search")
   const itemsList = document.getElementById("items")
@@ -159,9 +174,108 @@
     })
   }
 
-  function renderItems() {
-    itemsList.replaceChildren(...visibleItems().map(renderItem))
+  const collapsedKey = "blazer:collapsed-sections"
+
+  function collapsedSections() {
+    try {
+      return new Set(JSON.parse(window.localStorage.getItem(collapsedKey) || "[]"))
+    } catch (e) {
+      return new Set()
+    }
   }
+
+  function saveCollapsedSections(collapsed) {
+    try {
+      window.localStorage.setItem(collapsedKey, JSON.stringify(Array.from(collapsed)))
+    } catch (e) {
+      // storage not available
+    }
+  }
+
+  function renderSection(section, sectionItems, collapsed) {
+    const key = String(section.id)
+
+    const tr = document.createElement("tr")
+    tr.classList.add("section-header")
+
+    const th = document.createElement("th")
+    th.setAttribute("colspan", showUser ? 2 : 1)
+    th.setAttribute("scope", "colgroup")
+
+    const button = document.createElement("button")
+    button.setAttribute("type", "button")
+    button.classList.add("section-toggle")
+    button.setAttribute("data-section", key)
+    button.setAttribute("aria-expanded", collapsed ? "false" : "true")
+    button.textContent = section.name
+
+    const count = document.createElement("span")
+    count.classList.add("section-count")
+    count.textContent = sectionItems.length == 1 ? "1 item" : `${sectionItems.length} items`
+
+    th.append(button, " ", count)
+    tr.append(th)
+
+    const rows = [tr]
+    for (const item of sectionItems) {
+      const row = renderItem(item)
+      row.setAttribute("data-section", key)
+      if (collapsed) {
+        hide(row)
+      }
+      rows.push(row)
+    }
+    return rows
+  }
+
+  function renderSections() {
+    const collapsed = collapsedSections()
+    const sectionIds = new Set()
+    for (const section of sections) {
+      sectionIds.add(section.id)
+    }
+
+    let rows = []
+    for (const section of sections.concat([{id: "none", name: "Uncategorized"}])) {
+      const sectionItems = items.filter(function (item) {
+        return section.id === "none" ? !sectionIds.has(item.section_id) : item.section_id === section.id
+      })
+      if (sectionItems.length > 0) {
+        rows = rows.concat(renderSection(section, sectionItems, collapsed.has(String(section.id))))
+      }
+    }
+    return rows
+  }
+
+  function renderItems() {
+    if (grouped && search.value.length == 0) {
+      itemsList.replaceChildren(...renderSections())
+    } else {
+      itemsList.replaceChildren(...visibleItems().map(renderItem))
+    }
+  }
+
+  itemsList.addEventListener("click", function (e) {
+    const button = e.target.closest(".section-toggle")
+    if (button) {
+      const key = button.getAttribute("data-section")
+      const collapse = button.getAttribute("aria-expanded") == "true"
+      button.setAttribute("aria-expanded", collapse ? "false" : "true")
+      for (const row of itemsList.querySelectorAll("tr[data-section]")) {
+        if (row.getAttribute("data-section") == key) {
+          toggle(row, !collapse)
+        }
+      }
+
+      const collapsed = collapsedSections()
+      if (collapse) {
+        collapsed.add(key)
+      } else {
+        collapsed.delete(key)
+      }
+      saveCollapsedSections(collapsed)
+    }
+  })
 
   search.addEventListener("input", renderItems)
   renderItems()

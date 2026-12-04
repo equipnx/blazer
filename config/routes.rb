@@ -16,6 +16,10 @@ Blazer::Engine.routes.draw do
     post :refresh, on: :member
   end
 
+  resources :sections, except: [:show] do
+    post :move, on: :member
+  end
+
   if Blazer.uploads?
     resources :uploads do
     end

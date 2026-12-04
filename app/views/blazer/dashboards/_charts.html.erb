@@ -1,0 +1,30 @@
+<div class="chart-grid">
+  <% dashboard_queries.each_with_index do |dashboard_query, i| %>
+    <% query = dashboard_query.query %>
+    <%= tag.div class: ["chart-container", "chart-#{dashboard_query.chart_width}"] do %>
+      <h4><%= link_to query.friendly_name, query_path(query, params: variable_params(query)), target: "_blank" %></h4>
+      <%= tag.div id: "chart-#{i}", class: "chart" do %>
+        <p class="text-muted">Loading...</p>
+      <% end %>
+      <% run_data = {statement: query.statement, query_id: query.id, data_source: query.data_source, variables: variable_params(query), only_chart: true} %>
+      <% run_data.merge!(cohort_period: params[:cohort_period]) if params[:cohort_period] %>
+      <%= javascript_tag nonce: true do %>
+        (function () {
+          <%= blazer_js_var "chartId", "chart-#{i}" %>
+          <%= blazer_js_var "runData", run_data %>
+          const chart = document.getElementById(chartId)
+          runQuery(runData, function (data) {
+            renderResults(chart, data)
+            const table = chart.querySelector("table")
+            if (table) {
+              tablesort(table)
+            }
+          }, function (message) {
+            chart.classList.add("query-error")
+            chart.textContent = message
+          })
+        })()
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

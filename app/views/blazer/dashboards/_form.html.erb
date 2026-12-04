@@ -7,6 +7,20 @@
     <%= f.label :name %>
     <%= f.text_field :name, class: "form-control" %>
   </div>
+  <% if Blazer.sections? && @dashboard.has_attribute?(:section_id) %>
+    <div class="form-group">
+      <%= f.label :section_id, "Section" %>
+      <%= f.collection_select :section_id, Blazer::Section.ordered, :id, :name, {include_blank: "Uncategorized"}, class: "form-control" %>
+    </div>
+  <% end %>
+  <% if Blazer.home_dashboard? %>
+    <div class="checkbox">
+      <%= f.label :home do %>
+        <%= f.check_box :home %> Show on the home page
+      <% end %>
+      <p class="help-block">Shown to everyone, above the list of queries. Only one dashboard can be on the home page.</p>
+    </div>
+  <% end %>
   <div class="form-group hide" id="queries-group">
     <%= f.label :charts %>
     <ul id="queries" class="list-group"></ul>
@@ -26,7 +40,10 @@
 
 <%= javascript_tag nonce: true do %>
   <%= blazer_js_var "queries", Blazer::Query.active.named.order(:name).select("id, name").map { |q| {text: q.name, value: q.id} } %>
-  <%= blazer_js_var "dashboardQueries", (@queries || @dashboard.dashboard_queries.order(:position).map(&:query)).as_json(only: [:id, :name]) %>
+  <% saved_widths = @dashboard.dashboard_queries.to_h { |dq| [dq.query_id, dq.chart_width] } %>
+  <% submitted_widths = params[:widths].respond_to?(:[]) ? params[:widths] : {} %>
+  <%= blazer_js_var "dashboardQueries", (@queries || @dashboard.dashboard_queries.order(:position).map(&:query)).map { |q| {id: q.id, name: q.name, width: submitted_widths[q.id.to_s] || saved_widths[q.id]} } %>
+  <%= blazer_js_var "chartWidths", Blazer.chart_widths? %>
 
   const queriesList = document.getElementById("queries")
   const queriesGroup = document.getElementById("queries-group")
@@ -48,6 +65,22 @@
     input.setAttribute("value", query.id)
 
     li.append(span, query.name, input)
+
+    if (chartWidths) {
+      const select = document.createElement("select")
+      select.classList.add("chart-width")
+      select.setAttribute("name", `widths[${query.id}]`)
+      select.setAttribute("aria-label", `Width of ${query.name}`)
+      for (const [value, label] of [["full", "Full width"], ["half", "Half width"], ["third", "Third width"]]) {
+        const option = document.createElement("option")
+        option.value = value
+        option.textContent = label
+        select.append(option)
+      }
+      select.value = query.width || "full"
+      li.append(select)
+    }
+
     queriesList.append(li)
     show(queriesGroup)
   }
@@ -93,5 +126,5 @@
   show(querySelect.closest(".hide"))
   show(actions)
 
-  Sortable.create(queriesList)
+  Sortable.create(queriesList, {filter: "select", preventOnFilter: false})
 <% end %>

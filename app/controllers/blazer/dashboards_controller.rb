@@ -20,7 +20,8 @@ module Blazer
     end
 
     def show
-      @queries = @dashboard.dashboard_queries.order(:position).preload(:query).map(&:query)
+      @dashboard_queries = @dashboard.dashboard_queries.order(:position).preload(:query).to_a
+      @queries = @dashboard_queries.map(&:query)
       @queries.each do |query|
         @success = process_vars(query.statement_object)
       end
@@ -66,7 +67,15 @@ module Blazer
     private
 
     def dashboard_params
-      params.require(:dashboard).permit(:name)
+      permitted = [:name]
+      permitted << :section_id if Blazer.sections? && Blazer::Dashboard.column_names.include?("section_id")
+      permitted << :home if Blazer.home_dashboard?
+      params.require(:dashboard).permit(*permitted)
+    end
+
+    def chart_width(query)
+      width = params[:widths][query.id.to_s] if params[:widths].respond_to?(:[])
+      width if Blazer::DashboardQuery::WIDTHS.include?(width)
     end
 
     def set_dashboard
@@ -85,6 +94,9 @@ module Blazer
             @queries.each_with_index do |query, i|
               dashboard_query = dashboard.dashboard_queries.where(query_id: query.id).first_or_initialize
               dashboard_query.position = i
+              if Blazer.chart_widths? && (width = chart_width(query))
+                dashboard_query.width = width
+              end
               dashboard_query.save!
             end
             if dashboard.persisted?

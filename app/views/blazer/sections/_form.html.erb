@@ -1,0 +1,17 @@
+<%= form_for @section, url: (@section.persisted? ? section_path(@section) : sections_path), html: {class: "small-form"} do |f| %>
+  <% if @section.errors.any? %>
+    <div class="alert alert-danger" role="alert"><%= @section.errors.full_messages.first %></div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :name %>
+    <%= f.text_field :name, class: "form-control", autofocus: true, required: true %>
+  </div>
+  <p>
+    <% if @section.persisted? %>
+      <%= link_to "Delete", section_path(@section), method: :delete, "data-confirm" => "Are you sure? Queries and dashboards in this section become uncategorized.", class: "btn btn-danger" %>
+    <% end %>
+    <%= f.submit "Save", class: "btn btn-success" %>
+    <%= link_to "Back", sections_path, class: "btn btn-link" %>
+  </p>
+<% end %>
