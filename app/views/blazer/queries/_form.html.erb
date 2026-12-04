@@ -38,6 +38,12 @@
           <%= f.label :description %>
           <%= f.text_area :description, placeholder: "Optional", style: "height: 80px;", class: "form-control" %>
         </div>
+        <% if Blazer.sections? %>
+          <div class="form-group">
+            <%= f.label :section_id, "Section" %>
+            <%= f.collection_select :section_id, Blazer::Section.ordered, :id, :name, {include_blank: "Uncategorized"}, class: "form-control" %>
+          </div>
+        <% end %>
         <div class="form-group text-right">
           <%= f.submit "For Enter Press", class: "hide" %>
           <% if @query.persisted? %>

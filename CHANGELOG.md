@@ -1,5 +1,8 @@
 ## 3.5.3 (unreleased)
 
+- Added sections for grouping queries and dashboards on the home page
+- Added home dashboard
+- Added chart widths for dashboards
 - Fixed syntax highlighting for queries with variables
 
 ## 3.5.2 (2026-09-24)

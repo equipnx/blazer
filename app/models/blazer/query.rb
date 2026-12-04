@@ -5,6 +5,7 @@ module Blazer
     has_many :dashboard_queries, dependent: :destroy
     has_many :dashboards, through: :dashboard_queries
     has_many :audits
+    belongs_to :section, optional: true
 
     validates :statement, presence: true
 

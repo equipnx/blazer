@@ -354,3 +354,68 @@ h2 {
 .hljs-variable {
   font-weight: normal;
 }
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 30px;
+}
+
+.chart-grid > .chart-container {
+  grid-column: span 6;
+}
+
+@media (min-width: 768px) {
+  .chart-grid > .chart-half {
+    grid-column: span 3;
+  }
+
+  .chart-grid > .chart-third {
+    grid-column: span 2;
+  }
+}
+
+.big-number {
+  font-size: 160px;
+}
+
+.chart-half .big-number {
+  font-size: 110px;
+}
+
+.chart-third .big-number {
+  font-size: 72px;
+}
+
+.chart-width {
+  float: right;
+  margin-right: 10px;
+}
+
+.section-header th {
+  background-color: #f5f5f5;
+}
+
+.section-toggle {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: bold;
+}
+
+.section-toggle::before {
+  content: "\25BE";
+  display: inline-block;
+  width: 16px;
+}
+
+.section-toggle[aria-expanded="false"]::before {
+  content: "\25B8";
+}
+
+.section-count {
+  margin-left: 8px;
+  color: #595959;
+  font-weight: normal;
+}

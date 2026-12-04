@@ -208,6 +208,18 @@ module Blazer
     mapbox_access_token.present? && mapbox_access_token.start_with?("pk.")
   end
 
+  def self.sections?
+    Blazer::Section.table_exists? && Blazer::Query.column_names.include?("section_id")
+  end
+
+  def self.home_dashboard?
+    Blazer::Dashboard.column_names.include?("home")
+  end
+
+  def self.chart_widths?
+    Blazer::DashboardQuery.column_names.include?("width")
+  end
+
   def self.uploads?
     settings.key?("uploads")
   end

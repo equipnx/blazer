@@ -392,6 +392,29 @@ If the query has a chart, the chart is shown. Otherwise, you’ll see a table.
 
 If any queries have variables, they will show up on the dashboard.
 
+Sections, chart widths, and the home dashboard need a few extra columns. For existing installations, run:
+
+```sh
+rails generate blazer:home
+rails db:migrate
+```
+
+Until the migration runs, Blazer works as before and these features stay hidden.
+
+### Chart Widths
+
+When editing a dashboard, set each chart to full, half, or third width. Charts wrap into rows, and stack on small screens.
+
+### Home Dashboard
+
+Check “Show on the home page” on a dashboard to show its charts above the list of queries for everyone. Only one dashboard can be on the home page. A query with variables only runs there when each variable has a default in `variable_defaults`.
+
+Charts run each time the home page loads, so consider [caching](#caching).
+
+## Sections
+
+Group queries and dashboards into sections on the home page. Create and order sections from the menu on the home page, then choose a section when editing a query or dashboard. Sections can be collapsed, and searching shows matches from all sections.
+
 ## Checks
 
 Checks give you a centralized place to see the health of your data. [Example](https://blazer.dokkuapp.com/checks)

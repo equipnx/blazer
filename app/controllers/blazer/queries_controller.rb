@@ -20,9 +20,17 @@ module Blazer
             name: d.name,
             creator: blazer_user && d.try(:creator) == blazer_user ? "You" : d.try(:creator).try(Blazer.user_name),
             to_param: d.to_param,
-            dashboard: true
+            dashboard: true,
+            section_id: d.has_attribute?(:section_id) ? d.section_id : nil
           }
         end
+
+      @sections = Blazer.sections? ? Blazer::Section.ordered.map { |s| {id: s.id, name: s.name} } : []
+
+      if Blazer.home_dashboard? && !params[:filter]
+        @home_dashboard = Blazer::Dashboard.where(home: true).first
+        @home_charts = @home_dashboard.dashboard_queries.order(:position).preload(:query).to_a if @home_dashboard
+      end
     end
 
     def index
@@ -330,6 +338,7 @@ module Blazer
 
     def set_queries(limit = nil)
       @queries = Blazer::Query.named.select(:id, :name, :creator_id, :statement)
+      @queries = @queries.select(:section_id) if Blazer.sections?
       @queries = @queries.includes(:creator) if Blazer.user_class
 
       if blazer_user && params[:filter] == "mine"
@@ -353,7 +362,8 @@ module Blazer
             name: q.name,
             creator: blazer_user && q.try(:creator) == blazer_user ? "You" : q.try(:creator).try(Blazer.user_name),
             vars: q.variables.join(", "),
-            to_param: q.to_param
+            to_param: q.to_param,
+            section_id: q.has_attribute?(:section_id) ? q.section_id : nil
           }
         end
     end
@@ -374,7 +384,9 @@ module Blazer
     end
 
     def query_params
-      params.require(:query).permit(:name, :description, :statement, :data_source)
+      permitted = [:name, :description, :statement, :data_source]
+      permitted << :section_id if Blazer.sections?
+      params.require(:query).permit(*permitted)
     end
 
     def blazer_params

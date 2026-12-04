@@ -1,0 +1,38 @@
+<% blazer_title "Sections" %>
+
+<div id="header">
+  <div class="pull-right header-div">
+    <%= link_to "Home", root_path, style: "margin-right: 40px;" %>
+    <%= link_to "New Section", new_section_path, class: "btn btn-info" %>
+  </div>
+  <h1>Sections</h1>
+</div>
+
+<% if @sections.any? %>
+  <table id="sections" class="table">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Queries</th>
+        <th scope="col">Dashboards</th>
+        <th scope="col" class="actions-header"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @sections.each_with_index do |section, i| %>
+        <tr>
+          <th scope="row"><%= section.name %></th>
+          <td><%= @query_counts[section.id].to_i %></td>
+          <td><%= @dashboard_counts[section.id].to_i %></td>
+          <td class="check-actions">
+            <%= button_to "Up", move_section_path(section, direction: "up"), class: "btn btn-default", disabled: i == 0, aria: {label: "Move #{section.name} up"} %>
+            <%= button_to "Down", move_section_path(section, direction: "down"), class: "btn btn-default", disabled: i == @sections.size - 1, aria: {label: "Move #{section.name} down"} %>
+            <%= link_to "Edit", edit_section_path(section), class: "btn btn-info", aria: {label: "Edit #{section.name}"} %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="text-muted">No sections yet. Create one, then pick it when editing a query or dashboard.</p>
+<% end %>

@@ -1,6 +1,7 @@
 ActiveRecord::Schema.define do
   create_table :blazer_queries do |t|
     t.references :creator
+    t.references :section
     t.string :name
     t.text :description
     t.text :statement
@@ -19,13 +20,22 @@ ActiveRecord::Schema.define do
 
   create_table :blazer_dashboards do |t|
     t.references :creator
+    t.references :section
     t.string :name
+    t.boolean :home, default: false, null: false
     t.timestamps null: false
   end
 
   create_table :blazer_dashboard_queries do |t|
     t.references :dashboard
     t.references :query
+    t.integer :position
+    t.string :width
+    t.timestamps null: false
+  end
+
+  create_table :blazer_sections do |t|
+    t.string :name
     t.integer :position
     t.timestamps null: false
   end

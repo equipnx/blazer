@@ -2,6 +2,7 @@ class <%= migration_class_name %> < ActiveRecord::Migration<%= migration_version
   def change
     create_table :blazer_queries do |t|
       t.references :creator
+      t.references :section
       t.string :name
       t.text :description
       t.text :statement
@@ -20,13 +21,22 @@ class <%= migration_class_name %> < ActiveRecord::Migration<%= migration_version
 
     create_table :blazer_dashboards do |t|
       t.references :creator
+      t.references :section
       t.string :name
+      t.boolean :home, default: false, null: false
       t.timestamps null: false
     end
 
     create_table :blazer_dashboard_queries do |t|
       t.references :dashboard
       t.references :query
+      t.integer :position
+      t.string :width
+      t.timestamps null: false
+    end
+
+    create_table :blazer_sections do |t|
+      t.string :name
       t.integer :position
       t.timestamps null: false
     end
